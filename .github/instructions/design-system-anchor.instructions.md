@@ -47,6 +47,19 @@ Figma Variables
 - Anurag, Mahesha (TekExpress modernization team)
 - TekExpress modernization path: WinForms .NET 4.8 → .NET 8 → WPF → eventually Avalonia
 
+**Core ethos — applies to every Figma build, no exceptions:**
+
+The same "tokens always" rule that governs code applies to every Figma write — at every property, on every node, every time. This is the **core ethos of the design system**, not a stylistic preference. See `charter` skill, Rule 22.
+
+1. **Apply ALL existing variables to every element that can use them.** Spacing, border radius, colors, stroke weights — bind them. Raw numbers are forbidden where a variable exists.
+2. **All type must have a text style applied.** No raw `fontName + fontSize` pairs.
+3. **Use the component. If a component exists, use it. Every time.** Never draw a shape that mimics a tek-* component.
+4. **No variable / component? Two paths:**
+   - *Close to existing → defer.* 23px → use the 24px spacing token. A dropdown with a different caret → still the dropdown component.
+   - *Genuinely new → bind what you can, add to the additions audit.* Use every variable that fits, every component that applies, then propose the new asset in the additions audit `.md` with explicit `(PROPOSED: tek-…)` annotations.
+
+For tek-design-system work, the project-local skill at `.claude/skills/tek-figma-build/SKILL.md` is a MANDATORY prerequisite before any `use_figma` write.
+
 **Bryan-specific overlays for this project:**
 - Trigger phrases ("let's push it" / "merge it" / "status" / "park it" / "new branch for X" / "undo that") are codified in [`docs/workflow.md`](https://github.com/bbkemp/tek-design-system/blob/main/docs/workflow.md). Honor them exactly; no improvisation.
 - For state checks before edits (current pipeline status, package versions, open PRs), use the GitHub API or CLI rather than dragging Bryan through `gh auth login`.
