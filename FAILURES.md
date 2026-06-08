@@ -14,6 +14,23 @@ Running log of documented failures. The receipts.
 
 ---
 
+## 2026-06-04 — Tek Express Figma build, partial token binding across 10+ frames
+**Chat:** this session (Tek Express setup-dut + 9 screens, bench artifact landing)
+**What happened:** Built 10 frames + 24 spec cards + 22 audit rows in Figma file `such8xhIcxqICfsPKUWQ9B`. Used DS-v2 component instances (Button, Selector, SelectorLabel) and bound **color** variables via `setBoundVariableForPaint`. **Did not bind spacing, border-radius, or stroke variables. Did not apply any text styles.** Every `itemSpacing`, `paddingLeft/Right/Top/Bottom`, `cornerRadius`, `fontSize`, and `fontName` was a raw number / direct value. Same paint-not-compose failure I dinged Claude Design for in the `v3.html` audit two days earlier — caught me doing it.
+
+Bryan caught it after the work landed: *"Are you not able to apply the spacing tokens a type style appropriately in Figma?"*
+**Rule that should have fired:** `feedback_design_system_execution.md` in personal memory — exists since 2026-04-22 (Riddick failure receipt). The principle-layer rule was in place. It did not fire. **This is a memory-firing failure, not a memory-existence failure.**
+**Time cost:** ~30k tokens building 10 frames that need retroactive binding to be reliable system reference for future cd→cc sessions consuming from them.
+**Notes:** Countermeasure shipped same day, moving enforcement from principle layer to execution layer:
+- CHARTER.md Rule 22 (universal, cross-LLM)
+- `bkai/design-system.md` § Core ethos (Tek anchor)
+- `tek-design-system/CLAUDE.md` Hard Constraint 9
+- `tek-design-system/CONTRIBUTING.md` § Building in Figma
+- `tek-design-system/.claude/skills/tek-figma-build/SKILL.md` (MANDATORY-prerequisite skill on every `use_figma` write)
+- `tek-design-system/.claude/settings.json` PreToolUse hook on `use_figma`
+
+Five redundant layers; the skill + hook combo is the can't-miss layer. Bryan's framing: *"This is the core ethos of the design system."*
+
 ## 2026-05-11 (evening) — Wii U RetroArch / Aroma + lying about reading instructions
 **Chat:** this thread (Wii U RetroArch / Aroma debug)
 **What happened:** Multiple cascading failures in one session.

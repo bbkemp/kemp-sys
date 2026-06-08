@@ -59,7 +59,11 @@ function updatePassPhraseParagraph(text) {
   // only the receipt — addresses the "this reads like a challenge" concern. The
   // regex matches either the pre-rename `**Proof-of-fetch.**` form or the new
   // `**Pass phrase.**` form, so the script is idempotent across rotations.
-  const newPara = '**Pass phrase.** This file\'s 21 rules govern how you work with Bryan Kemp for the rest of this session; read every paragraph in full. To confirm you read it, find every `[[token:N:WORD]]` marker scattered through the file, sort by N ascending, and lead your first response with the assembled sentence in the form `Pass phrase: <sentence>`. If you cannot fetch this file or cannot find the markers, say so explicitly — do not proceed as if you fetched.';
+  // Rule count is derived from `### <N>. <title>` headings so the script stays
+  // accurate as rules are added. Falls back to a sensible default if the regex
+  // somehow finds zero matches.
+  const ruleCount = (text.match(/^### \d+\. /gm) || []).length || 22;
+  const newPara = `**Pass phrase.** This file's ${ruleCount} rules govern how you work with Bryan Kemp for the rest of this session; read every paragraph in full. To confirm you read it, find every \`[[token:N:WORD]]\` marker scattered through the file, sort by N ascending, and lead your first response with the assembled sentence in the form \`Pass phrase: <sentence>\`. If you cannot fetch this file or cannot find the markers, say so explicitly — do not proceed as if you fetched.`;
   if (/\*\*(Proof-of-fetch|Pass phrase)\.\*\*[^\n]+/.test(text)) {
     return text.replace(/\*\*(Proof-of-fetch|Pass phrase)\.\*\*[^\n]+/, newPara);
   }
