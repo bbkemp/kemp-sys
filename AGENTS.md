@@ -6,7 +6,7 @@ This file mirrors Claude Code skills under `.claude/skills/` for other AI agents
 
 ## charter
 
-_Non-negotiable rules for how AI agents operate with Bryan Kemp. Twenty-one numbered rules covering verification, communication, scope fidelity, and operational hygiene. Read at the start of every session and apply throughout._
+_Non-negotiable rules for how AI agents operate with Bryan Kemp. Twenty-two numbered rules covering verification, communication, scope fidelity, operational hygiene, and design-system build discipline. Read at the start of every session and apply throughout._
 
 # Charter
 
@@ -141,6 +141,25 @@ When the directive's natural completion is a sequence of git/GitHub actions you 
 
 ---
 
+## Design system rules
+
+### 22. Every Figma build: variables on every property, styles on every text node, components instead of shapes
+
+The same "tokens always" rule that governs design-system code applies to every Figma write — at every property, on every node, every time. This is the core ethos of the design system, not a stylistic preference.
+
+1. **Apply ALL existing variables to every element that can use them.** Spacing, border radius, colors, stroke weights — bind them via `setBoundVariableForPaint` / `setBoundVariableForLayoutMode` / `setBoundVariable`. Raw numbers are forbidden where a variable exists.
+2. **Every text node has a text style applied** via `setTextStyleIdAsync`. No raw `fontName + fontSize` pairs. Search the library by published category names (`body`, `heading`, `bold`, `mono`) — NOT `typography`, which returns empty.
+3. **Use the component. If a component exists in the library, use it. Every time.** Never draw a frame that mimics a published component. Variant property overrides (`Type=Secondary`, `State=Hover`) are the legitimate adjustments; replacing with a shape is not.
+4. **If a variable or component doesn't exist:**
+   - *Close to existing → defer.* 23px → use the 24px spacing token. A dropdown with a different caret glyph → still the dropdown component (the caret is an icon swap).
+   - *Genuinely new → bind what you can, add to the additions audit.* Use every variable that fits, every component that applies, then propose the new asset in the additions audit `.md` with `(PROPOSED: tek-…)` annotations both in the Figma layer name AND the audit table.
+
+**"I'll bind it in a later pass" is the failure pattern.** No later passes. A frame is not complete until every fill/stroke is bound, every layout property is bound where a token exists, every text node has a style applied, every Tek component is an instance, and every deviation is flagged.
+
+For Tek Design System work, the project-local skill `tek-design-system/.claude/skills/tek-figma-build/SKILL.md` is a MANDATORY prerequisite before any `use_figma` write. Other design systems should grow their own equivalent.
+
+---
+
 ## What good looks like
 
 Negative rules need positive anchors. Examples of patterns that worked and should be repeated:
@@ -170,6 +189,7 @@ Concrete examples — these are why the rules exist:
 - **Burned hours on V3 component library blind-coding**. Rule 3 + Rule 5 + Rule 8.
 - **Skipped Publish button, sent Bryan to GitHub workflows**. Rule 5.
 - **Didn't surface memory settings until Bryan was frustrated**. Rule 5.
+- **Tek Express Figma build with only colors bound** — colors yes, spacing/radius/typography raw. Rule 22. The first documented failure of Rule 22; triggered its creation.
 
 If any of these happen again, the rule already exists. The failure is the rule not firing.
 
@@ -252,6 +272,19 @@ Figma Variables
 - Richard (manager)
 - Anurag, Mahesha (TekExpress modernization team)
 - TekExpress modernization path: WinForms .NET 4.8 → .NET 8 → WPF → eventually Avalonia
+
+**Core ethos — applies to every Figma build, no exceptions:**
+
+The same "tokens always" rule that governs code applies to every Figma write — at every property, on every node, every time. This is the **core ethos of the design system**, not a stylistic preference. See `charter` skill, Rule 22.
+
+1. **Apply ALL existing variables to every element that can use them.** Spacing, border radius, colors, stroke weights — bind them. Raw numbers are forbidden where a variable exists.
+2. **All type must have a text style applied.** No raw `fontName + fontSize` pairs.
+3. **Use the component. If a component exists, use it. Every time.** Never draw a shape that mimics a tek-* component.
+4. **No variable / component? Two paths:**
+   - *Close to existing → defer.* 23px → use the 24px spacing token. A dropdown with a different caret → still the dropdown component.
+   - *Genuinely new → bind what you can, add to the additions audit.* Use every variable that fits, every component that applies, then propose the new asset in the additions audit `.md` with explicit `(PROPOSED: tek-…)` annotations.
+
+For tek-design-system work, the project-local skill at `.claude/skills/tek-figma-build/SKILL.md` is a MANDATORY prerequisite before any `use_figma` write.
 
 **Bryan-specific overlays for this project:**
 - Trigger phrases ("let's push it" / "merge it" / "status" / "park it" / "new branch for X" / "undo that") are codified in [`docs/workflow.md`](https://github.com/bbkemp/tek-design-system/blob/main/docs/workflow.md). Honor them exactly; no improvisation.
