@@ -12,7 +12,10 @@ This is the **personal** layer — about how Claude collaborates with me. The **
 
 - **`CHARTER.md`** — the non-negotiables. Numbered rules Claude must follow. Top of the file carries a rotating sentinel string so I can verify Claude actually fetched the current charter rather than answering from priors.
 - **`FAILURES.md`** — running log of every documented failure. Receipts. Date, what happened, what rule should have fired, time cost.
-- **Anchor files at repo root** — per-project session starters (`default.md`, `design-system.md`, `homebrew.md`, more as needed). Fetched at the start of a chat to load project-specific context on top of the charter.
+- **Anchor files at repo root** — per-project session starters (`default.md`, `design-system.md`, `homebrew.md`, `corpus.md`, more as needed). Fetched at the start of a chat to load project-specific context on top of the charter.
+- **`corpus/`** — the personal corpus: durable structured-markdown records of gear, pool, house, shed, bikes, and game designs. One folder per subject, gitignored `uploads/`, locked formats, provenance-tagged. Adapted from the Tek Design System corpus. Start at [`corpus/README.md`](./corpus/README.md).
+- **`notebook/`** — the interpretation layer: buying research, comparisons, ideas, plans. Dated, disposable, `authored-analysis`. The corpus/notebook boundary is defined in [`corpus/README.md`](./corpus/README.md); rules in [`notebook/README.md`](./notebook/README.md).
+- **`docs/corpus-mcp-plan.md`** — plan for the hosted MCP endpoint over the corpus (Vercel + Neon pgvector + Voyage + Cohere, same stack as the shipped Tek endpoint). Planned, not shipped.
 
 ## How Claude uses this
 

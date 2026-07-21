@@ -1,0 +1,18 @@
+# OS clutter
+.DS_Store
+Thumbs.db
+
+# Corpus: uploads/ is local-only — only processed markdown + downscaled images are committed.
+corpus/sources/*/uploads/*/*
+!corpus/sources/*/uploads/*/.gitkeep
+# Safety net for binaries misplaced at a subject root (should live in uploads/).
+corpus/sources/*/*.pdf
+corpus/sources/*/*.heic
+
+# Corpus intake: drop zone for unsorted assets, routed by /corpus-intake.
+# README and .gitkeep are the only tracked files.
+corpus/_inbox/*
+!corpus/_inbox/.gitkeep
+!corpus/_inbox/README.md
+
+node_modules/

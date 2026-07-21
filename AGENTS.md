@@ -195,6 +195,84 @@ If any of these happen again, the rule already exists. The failure is the rule n
 
 ---
 
+## corpus-intake
+
+_Sort a pile of mixed files dropped into corpus/_inbox/ into the right corpus/sources/<subject>/uploads/<class>/ folder (and notebook/research/ for buying-research material). Recursively scans subfolders, uses parent folder names as classification hints, and peeks at content (first PDF pages, sample photos) so subject naming reflects what the file actually is. Shows a routing plan, waits for OK, then moves. Auto-creates new subject skeletons when a new make/model is detected, auto-unzips archives, batches prompts for generic-named photos. Use when you have a stack of manuals, receipts, gear photos, and project files to drop into the personal corpus without manually sorting them._
+
+# Corpus intake (personal)
+
+Adapted from `tek-design-system/.claude/skills/corpus-intake/`. Turns "dump it all in one place" into routed corpus uploads. Drop anything into `corpus/_inbox/` — flat files, folders, zips — run `/corpus-intake`, confirm the plan, files land in the right `uploads/<class>/`.
+
+This skill **only sorts and moves**. Processing (`/document-gear`, `/document-manual`) runs after. No conversion, no OCR, no transcription.
+
+Flags (first arg only): `--dry-run` prints the plan and exits; `--strict` fails on ambiguity instead of asking.
+
+## Hard rules
+
+1. **Never silently misroute.** Every destination appears in the routing plan; the user says go before any `mv`. Ambiguous file → ask, don't guess.
+2. **Corpus vs. notebook boundary is load-bearing.** Manufacturer manuals, spec sheets, receipts, and gear photos are corpus (`uploads/`). Comparison spreadsheets, roundups, and research drafts are notebook (`notebook/research/<YYYY-MM-DD>-<slug>/assets/`). Crossing this line rots the corpus.
+3. **Privacy gate (bkai is public).** Nothing in `_inbox/` gets committed regardless — but flag in the plan any file whose *processed output* would carry privacy risk: photos likely showing house exterior/street, receipts with address, anything with serial numbers on show. The flag reminds the downstream skill to apply the corpus README privacy rules.
+4. **Auto-create new subject skeletons.** New make/model detected → scaffold `corpus/sources/<subject-id>/uploads/{photos,pdfs,transcripts,artifacts}/.gitkeep` before the move, listed in the plan.
+5. **One file → one destination. Always `mv`, never copy.** After the run the inbox is empty (or holds only declined files).
+6. **Quick content scan, not full processing.** Peek before naming: first 1–3 PDF pages, 2–4 sample photos from generic-named batches, header rows of spreadsheets. Bounded — cover and TOC, not chapters.
+7. **Parent folder name is classification signal.** A file in `_inbox/Katana 100 stuff/` routes like a file named `katana-100-…`.
+8. **Per-mv verify, continue-on-failure.** Confirm source gone + destination exists after each move; log failures and continue, never abort the batch.
+
+## Classification
+
+Two dimensions per file: **subject** and **class** (plus a notebook override).
+
+### Subject detection
+
+Filename + all parent folder names, case-insensitive. Folder hint wins ties.
+
+| Match | Subject |
+|---|---|
+| A make/model token (`katana`, `strat`, `marlin`, `dewalt dcd791`, …) | `corpus/sources/<make>-<model>/` — kebab it; auto-create if missing |
+| `pool`, pool-equipment brands (Hayward, Pentair, Polaris, …) | `corpus/sources/pool/` |
+| `house`, appliance/HVAC/utility brands, room names | `corpus/sources/house/` — unless the appliance merits its own subject (has a manual + service history → ask) |
+| `shed`, workshop/studio context | `corpus/sources/shed/` |
+| A game-design slug or `playtest`/`rules` markers | `corpus/sources/game-<slug>/` |
+| Two+ products, or `vs`/`comparison`/`roundup`/`which`/`shortlist` | **Notebook** → `notebook/research/<YYYY-MM-DD>-<slug>/assets/` |
+| No subject marker anywhere | **Ask** — offer existing subjects as a numbered list + "new subject" + "skip" |
+
+### Class detection
+
+| Extension | Default class | Overrides |
+|---|---|---|
+| `.pdf` | `uploads/pdfs/` | `receipt`/`invoice`/`order` in name → still `pdfs/`, tag `receipt` in plan |
+| `.png .jpg .jpeg .webp .heic .tiff` | `uploads/photos/` | — |
+| `.docx .doc .vtt .srt .txt` | `uploads/transcripts/` | `manual`/`spec` → `uploads/artifacts/` (flag) |
+| `.xlsx .csv .numbers` | `uploads/artifacts/` | `comparison`/`vs`/`roundup` → notebook route |
+| `.md` | `uploads/artifacts/` | `research`/`roundup`/`ideas` → ask if it's a notebook draft |
+| `.stl .3mf .dwg .dxf .ai .fig .sketch` | `uploads/artifacts/` | — |
+| `.zip .tar.gz .7z .rar` | Offer unzip-and-reintake (extract to `_inbox/<stem>/`, delete archive, re-discover) | encrypted → ask, never prompt for password |
+| Audio/video (`.m4a .mp3 .wav .mp4 .mov .webm .mkv`) | **Refused** — transcribe externally, re-intake the transcript | — |
+| Executables, source code, disk images, lockfiles, `node_modules/.git/dist` paths | **Refused** — not corpus material | — |
+
+Junk (`.DS_Store`, `__MACOSX/`, `._*`, `~$*`, `Thumbs.db`) → delete without asking. iCloud `*.icloud` stubs → never mv; report "force-download in Finder, re-run intake". Generic-named photo batches (3+ of `IMG_NNNN` etc.) with no folder hint → batch-ask the subject once, not per file.
+
+## Process
+
+1. **Discover:** `find corpus/_inbox/ -type f` minus junk patterns (delete junk in place). Empty inbox → report and exit.
+2. **Scan:** bounded content peek per the table above; findings become the plan's `Why` column.
+3. **Plan:** Markdown table — `Original path | Subject | Class | Destination | Why | Action` — grouped: auto-route, warnings (privacy flags, >500 MB files, iCloud stubs), new subject skeletons, archives to unzip, needs input, refused.
+4. **Wait.** `go` executes; `skip <file>` holds back; row overrides accepted; `cancel` stops. `ask` rows need answers first (`--strict`: error instead).
+5. **Execute:** skeletons first, then unzips (re-discover + merge), then moves with per-mv verify. Quote every path. Finish with `find corpus/_inbox/ -mindepth 1 -type d -empty -delete`.
+6. **Report:** disposition table (`moved`/`skipped`/`failed`), `git status` output proving no untracked binaries, and next steps: photos → `/document-gear <subject>`, pdfs → `/document-manual <subject> <file>`, new skeletons → commit the `.gitkeep`s.
+
+## Out of scope
+
+Format conversion, OCR, transcription, PDF unlock, curation decisions, `index.md` regeneration (processing skills own that), reverse moves.
+
+## See also
+
+- [`corpus/README.md`](../../../corpus/README.md) — layout, subject naming, privacy rules, corpus-vs-notebook boundary.
+- [`document-gear`](../document-gear/SKILL.md), [`document-manual`](../document-manual/SKILL.md) — downstream processing.
+- Tek original: `tek-design-system/.claude/skills/corpus-intake/SKILL.md` — richer edge-case tables (duplicates, symlinks, long filenames); its behaviors apply here unchanged.
+
+---
+
 ## default-anchor
 
 _Generic session context for Bryan Kemp. Personal background, communication defaults, anti-Microsoft constraint. Use when no project-specific anchor applies. Pair with the `charter` rule._
@@ -297,6 +375,159 @@ For tek-design-system work, the project-local skill at `.claude/skills/tek-figma
 
 ---
 
+## document-gear
+
+_Document a physical thing — guitar, amp, pedal, bike, power tool, pool equipment, gadget — from photos in corpus/sources/<subject>/uploads/photos/. Produces one .md + downscaled image per distinct view under corpus/sources/<subject>/hardware/, and creates or updates the subject's profile.md fact sheet. Use after photos land via /corpus-intake. Twin of Tek's document-hardware skill with a personal-gear anatomy._
+
+# Document gear
+
+Turns photos of a physical thing into structured per-view markdown plus a subject fact sheet. Adapted from `tek-design-system/.claude/skills/document-hardware/` — same locked-observation pattern; the anatomy is knobs, jacks, ports, components, wear, and serial plates instead of instrument bezels.
+
+**Canonical-lock:** the first processed view becomes the canonical format reference; every later view (any subject) mirrors its frontmatter shape and body section order exactly. Until one exists, the template below is the spec. Once processed, name the canonical here in a follow-up edit.
+
+## Inputs
+
+Photos in `corpus/sources/<subject>/uploads/photos/`. Optional: `--view <front|rear|full|detail-<feature>|serial-plate>`, `--photo <filename>`.
+
+## Hard rules
+
+1. **Format is locked** once a canonical exists.
+2. **Confidence over completeness.** Uncertain labels, model variants, or part identifications go in `## Confidence notes`, never guessed. Charter Rule 10 applies: gear facts stated as fact must be verified against the manufacturer's page — cite the URL in Confidence notes when used.
+3. **One `.md` per distinct view, not per photo.** Multiple angles of the same face → one file; clearest photo is canonical.
+4. **`uploads/` is gitignored.** Downscaled reference (max 1600 px long edge) goes in `hardware/`; raw photos never committed.
+5. **Privacy gate — bkai is public.** Before committing any downscaled image: no house exterior/street context, no readable serial numbers, no family members, no security details in frame. A serial-plate view gets transcribed to `(private)` in markdown and its image is **not committed** while the repo is public — note this in Source photo.
+6. **No opinions in chunks.** "Should I upgrade the pickups" is notebook material.
+
+## Process
+
+1. **Select** the clearest photo per view: sharp focus on labels, even lighting, full face visible, no hands. Standard views: `full` (whole item), `front`, `rear` (jacks/ports/power), `detail-<feature>` (e.g. `detail-control-plate`, `detail-drivetrain`), `serial-plate` (markdown only while public).
+2. **Downscale:** `sips -Z 1600 -s format jpeg -s formatOptions 85 <src> --out corpus/sources/<subject>/hardware/<view-id>.jpg` (Mac; `magick` elsewhere). Re-read the output; every label must stay legible or pick a different source / note the illegibility.
+3. **Write** `corpus/sources/<subject>/hardware/<view-id>.md`:
+
+```yaml
+---
+provenance: observed
+class: hardware-view
+subject: <subject-id>
+domain: <domain>
+part_id: <view-id>
+part_title: <human readable — "Rear panel", "Drivetrain">
+view: full | front | rear | detail-<feature> | serial-plate
+image: <view-id>.jpg          # or null if withheld for privacy
+source_photo: uploads/photos/<original-filename>
+features:
+  - id: <kebab>
+    label: <as printed, or "">
+    type: knob | switch | jack | port | indicator | component | badge | wear | other
+    location: <one-line spatial description>
+    function: <observable behavior, not interpretation>
+applies_to: [<subject-id>]
+related_docs: []
+---
+```
+
+Body sections in this exact order: `# <part_title>` → `## Purpose` → `## Feature inventory` (prose walkthrough of every `features[]` entry, region by region) → `## Visible text (verbatim)` (every label, marking, rating — highest-signal retrieval payload) → `## Condition notes` (wear, mods, missing parts — observed, dated) → `## Confidence notes` → `## Manual references` (placeholder until `docs/` exists, then explicit chunk links) → `## Source photo`.
+
+4. **Create or update `profile.md`** at the subject root — the fact sheet:
+
+```yaml
+---
+provenance: observed
+class: profile
+subject: <subject-id>
+domain: <domain>
+make: 
+model: 
+serial: (private)
+acquired: <YYYY-MM or TBD>
+status: in-use | stored | sold | project
+location: <shed | studio | garage — coarse, no addresses>
+applies_to: [<subject-id>]
+---
+```
+
+Body: `# <Subject>` → `## Summary` (one paragraph, what it is and role) → `## Specs` (verified facts only, with source) → `## Configuration` (current settings, strings/tires/consumables in use) → `## History` (acquired, major changes — one line each; detail lives in `logs/`).
+
+Only fill fields derivable from photos or documents on hand; everything else `TBD`. Never fabricate specs.
+
+5. **Update `index.md`** — add the view (and profile) rows; or run `/refresh-index <subject>`.
+
+## Idempotence
+
+Re-running regenerates hardware views from current `uploads/photos/`. `profile.md` is merge-updated, not clobbered: skill-owned fields refresh, hand-maintained sections (`## History`) are preserved.
+
+## See also
+
+- [`corpus/README.md`](../../../corpus/README.md) — privacy rules, completion checklist.
+- [`document-manual`](../document-manual/SKILL.md) — pairs manual chunks to these views via `related_docs`.
+- [`log-entry`](../log-entry/SKILL.md) — service/maintenance history referencing these views.
+
+---
+
+## document-manual
+
+_Process a manual, install guide, or spec sheet (PDF) into chunked, cross-linked markdown for the personal corpus. Use when given a PDF at corpus/sources/<subject>/uploads/pdfs/. Produces _index.md plus one .md per top-level section under corpus/sources/<subject>/docs/<doc-id>/, and back-updates the Manual references section of any hardware view the chunks relate to. Adapted from Tek's document-pdf skill._
+
+# Document manual
+
+Chunks a PDF into retrieval-sized markdown. Adapted from `tek-design-system/.claude/skills/document-pdf/` — same shape: `_index.md` + one chunk per top-level heading, verbatim-faithful, cross-linked.
+
+**Canonical-lock:** first processed manual chunk becomes the canonical format reference; mirror it thereafter. Template below is the spec until then.
+
+## Inputs
+
+A PDF at `corpus/sources/<subject>/uploads/pdfs/<file>.pdf`. Optional `--doc-id <kebab>` (default: kebab of the doc title, e.g. `katana-100-owners-manual`).
+
+## Hard rules
+
+1. **Chunk by the document's own structure** — one `.md` per top-level section (or per chapter for big manuals), targeting retrieval-sized chunks. Never one giant file; never per-page confetti.
+2. **Verbatim over paraphrase.** Specs, procedures, warnings, and ratings are transcribed exactly. Summarize only in the chunk's one-line frontmatter `summary:`; the body stays faithful to the source.
+3. **Assume a text layer.** Scanned-image PDFs need external OCR first; report and stop rather than transcribing from page images at length.
+4. **The PDF stays in `uploads/`, gitignored.** Markdown is the committed artifact. Note the source filename + revision/date in `_index.md`.
+5. **Privacy gate:** receipts processed as docs drop card numbers, addresses, and order numbers — keep item, date, vendor, warranty terms; price is fine unless the corpus README says otherwise for that item.
+6. **Cross-link, both directions.** Chunks covering a physical control/port declare `related_views: [<view-id>]`; back-update that hardware view's `## Manual references` with a link to the chunk in the same run.
+
+## Process
+
+1. Read the PDF's cover + TOC (Read tool, `pages` parameter). Derive `doc-id`, title, revision, and the chunk plan (list of top-level sections → chunk filenames).
+2. Show the chunk plan (section → file) briefly, then process section by section.
+3. Write `corpus/sources/<subject>/docs/<doc-id>/<section-id>.md` per section:
+
+```yaml
+---
+provenance: observed
+class: doc-chunk
+subject: <subject-id>
+domain: <domain>
+doc_id: <doc-id>
+doc_title: <as printed>
+section_id: <kebab>
+section_title: <as printed>
+source_pages: <e.g. 12-18>
+summary: <one line>
+applies_to: [<subject-id>, …]   # a manual covering a product family lists every owned unit
+related_views: []
+---
+```
+
+Body: `# <section_title>` → faithful transcription (headings demoted one level, tables as markdown tables, procedures as numbered lists, warnings kept with their ⚠ context) → `## Confidence notes` (illegible figures, tables too complex to transcribe — pointed at `source_pages` instead of silently dropped).
+
+4. Write `_index.md`: doc title, source filename, revision/date, and a table of every chunk (`section_id | title | pages`). Navigational — no frontmatter.
+5. Back-update `related_views` targets' `## Manual references` sections.
+6. Update the subject `index.md` (or `/refresh-index <subject>`).
+
+## Idempotence
+
+Re-running regenerates the whole `docs/<doc-id>/` from the PDF. Hand-edits to chunks are lost — fix at the source or don't re-run. A revised manual (new firmware/edition) gets a **new** `doc-id` suffix (`…-rev-b`) rather than overwriting, if the old revision still matters; otherwise regenerate in place.
+
+## See also
+
+- [`corpus/README.md`](../../../corpus/README.md) — layout, applies_to semantics.
+- [`document-gear`](../document-gear/SKILL.md) — the views these chunks pair to.
+- Tek original: `tek-design-system/.claude/skills/document-pdf/SKILL.md`.
+
+---
+
 ## homebrew-anchor
 
 _Project context for Wii U / DS / retro-gaming homebrew work. Hardware state, references, working style. Use when troubleshooting Aroma, RetroArch, UWUVCI, or related setups. Pair with the `charter` rule._
@@ -339,3 +570,135 @@ Use when working on Wii U / DS / retro gaming setup.
 - Bryan uses `pbcopy` and terminal diagnostics. Give him copy-pasteable scripts that return ground truth in one shot.
 - Screenshots are how Bryan gives state. Read them carefully. Don't infer.
 - If Bryan asks "did you read the instructions?" — the answer is yes only if you actually read them. No exceptions. (Charter Rule 2.)
+
+---
+
+## log-entry
+
+_Append a dated entry to a subject's event stream in corpus/sources/<subject>/logs/ — pool chemistry readings, bike or guitar maintenance, house repairs, game playtest sessions, shed projects. Creates the stream file with locked frontmatter if it doesn't exist. Append-only — never rewrites or regenerates existing entries. Use whenever Bryan reports something happened or was measured: "logged the pool numbers", "changed the strings", "playtested shipwrights last night"._
+
+# Log entry
+
+The append-only class the Tek corpus doesn't have. Personal life is a stream of events with no re-runnable source, so logs are journals: one file per stream, newest entry first, entries never edited after commit.
+
+## Streams
+
+One file per recurring event type, per subject. Common streams:
+
+| Subject | Stream file | Entry payload |
+|---|---|---|
+| `pool` | `logs/chemistry.md` | FC, CC, pH, TA, CH, CYA, salt, water temp — whichever were measured |
+| `pool` | `logs/maintenance.md` | Filter cleans, part swaps, chemical additions with amounts |
+| `house` | `logs/maintenance.md` | Repairs, filter changes, service visits, warranty events |
+| Any gear/bike | `logs/maintenance.md` | Strings/tires/pads changed, setup adjustments, repairs, mods |
+| `game-<slug>` | `logs/playtests.md` | Date, players, duration, what broke, what worked, rule changes prompted |
+| `shed` | `logs/projects.md` | Build sessions, what got done, materials used |
+
+New stream types are fine — the stream name should describe the event type, not the date.
+
+## Hard rules
+
+1. **Append-only.** Never rewrite, reorder, or "clean up" existing entries. Corrections are new entries referencing the old date. No skill regenerates log files.
+2. **Newest first.** New entries go directly under the frontmatter block.
+3. **Record, don't interpret.** What happened, what was measured, what was changed. "The pH keeps drifting, maybe replace the cell" is notebook material — link it, don't inline it.
+4. **First entry locks the stream's field format.** Later entries in the same stream carry the same fields (empty ones omitted, new fields appended — never renamed).
+5. **Real dates only.** The entry date is when the event happened, stated by Bryan — not today's date assumed. If ambiguous, ask.
+6. **Privacy:** no vendor invoice numbers, no addresses, no serials. Cost of a service visit is fine.
+
+## Format
+
+Stream file created on first use:
+
+```yaml
+---
+provenance: observed
+class: log
+subject: <subject-id>
+domain: <domain>
+stream: <stream-name>
+applies_to: [<subject-id>]
+---
+```
+
+Entry template (fields vary by stream; locked by the stream's first entry):
+
+```markdown
+## 2026-07-21 — <one-line summary>
+
+- **What:** <event / work done / readings>
+- **Readings:** FC 4.5 · pH 7.6 · TA 80 · CYA 70          (chemistry-style streams)
+- **Parts / materials:** <what was used, consumed, replaced>
+- **Outcome / follow-up:** <done, or what's pending>
+- **Refs:** [rear-panel](../hardware/rear-panel.md), receipt in uploads/pdfs/
+```
+
+Keep entries terse — a log line, not an essay. Multi-paragraph narrative (a playtest debrief with design implications) splits: the observed facts here, the design thinking in `notebook/` or a `design/` update.
+
+## Process
+
+1. Identify subject + stream from what Bryan said; create `logs/` and the stream file (frontmatter above) if missing.
+2. Draft the entry from his report. Only what he stated — no inferred values. Ask one question if a load-bearing field is missing (date, or which unit for a reading).
+3. Insert under the frontmatter, above the previous newest entry.
+4. Update the subject `index.md` log-stream row (entry count + latest date), or run `/refresh-index <subject>`.
+
+## See also
+
+- [`corpus/README.md`](../../../corpus/README.md) — the append-only exception to idempotence.
+- [`refresh-index`](../refresh-index/SKILL.md).
+
+---
+
+## refresh-index
+
+_Regenerate corpus/sources/<subject>/index.md by walking every .md file in the subject and rebuilding the cross-asset index from frontmatter. Use after processing skills run, after merging parallel changes, or any time the index drifts from what's on disk. Idempotent. --check mode reports drift without writing (future CI gate). Adapted from Tek's refresh-index skill._
+
+# Refresh index
+
+Rebuilds a subject's `index.md` from the frontmatter of every markdown file under it. The index is **generated, navigational, and carries no frontmatter** — it inherits `observed` by location and is never hand-edited (edits are lost on the next run).
+
+Usage: `/refresh-index <subject>` for one subject, `/refresh-index --all` for every subject under `corpus/sources/`, `--check` (combinable) to diff against the current index and report drift without writing.
+
+## Process
+
+1. Walk `corpus/sources/<subject>/**/*.md` excluding `index.md`, `_index.md`, and anything under `uploads/`.
+2. Parse each file's frontmatter (`class`, ids, titles; for logs also count `## YYYY-MM-DD` entries and capture the newest date).
+3. Write `index.md`:
+
+```markdown
+# <subject-id> — index
+
+<one-line subject summary, taken from profile.md's Summary if present>
+
+## Profile
+[profile.md](profile.md) — <make> <model>, <status>
+
+## Hardware views
+| part_id | title | view |
+|---|---|---|
+| [rear-panel](hardware/rear-panel.md) | Rear panel | rear |
+
+## Docs
+| doc_id | title | chunks |
+|---|---|---|
+| [katana-100-owners-manual](docs/katana-100-owners-manual/_index.md) | Owner's Manual | 8 |
+
+## Logs
+| stream | entries | latest |
+|---|---|---|
+| [maintenance](logs/maintenance.md) | 12 | 2026-07-18 |
+
+## Design (authored-work)
+| file | title |
+|---|---|
+| [rules.md](design/rules.md) | Core rules v-current |
+```
+
+Omit sections with no content. Every path must resolve — a broken link means a file was moved without its references; fix the reference, don't drop the row.
+
+4. `--check`: compare the regenerated content to the committed `index.md`; exit non-zero with a diff summary if they differ. This is the future CI gate (mirrors Tek's).
+
+## Rules
+
+- Idempotent — same inputs, same output, safe to run any time.
+- Never invent summary text beyond what frontmatter/profile provide.
+- If frontmatter is malformed in a source file, report the file and skip it — don't guess its row.
