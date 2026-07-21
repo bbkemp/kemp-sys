@@ -15,7 +15,7 @@ This is the **personal** layer — about how Claude collaborates with me. The **
 - **Anchor files at repo root** — per-project session starters (`default.md`, `design-system.md`, `homebrew.md`, `corpus.md`, more as needed). Fetched at the start of a chat to load project-specific context on top of the charter.
 - **`corpus/`** — the personal corpus: durable structured-markdown records of gear, pool, house, shed, bikes, and game designs. One folder per subject, gitignored `uploads/`, locked formats, provenance-tagged. Adapted from the Tek Design System corpus. Start at [`corpus/README.md`](./corpus/README.md).
 - **`notebook/`** — the interpretation layer: buying research, comparisons, ideas, plans. Dated, disposable, `authored-analysis`. The corpus/notebook boundary is defined in [`corpus/README.md`](./corpus/README.md); rules in [`notebook/README.md`](./notebook/README.md).
-- **`docs/corpus-mcp-plan.md`** — plan for the hosted MCP endpoint over the corpus (Vercel + Neon pgvector + Voyage + Cohere, same stack as the shipped Tek endpoint). Planned, not shipped.
+- **`docs/corpus-mcp-plan.md`** — plan for the hosted MCP endpoint over the corpus (Vercel + Neon pgvector + Voyage + Cohere, same stack as the shipped Tek endpoint), with `CHARTER.md` baked in as MCP server instructions so every connected client starts under the charter without the fetch ritual. Planned, not shipped.
 
 ## How Claude uses this
 
