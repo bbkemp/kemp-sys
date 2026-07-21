@@ -1,0 +1,44 @@
+name: branch-cleanup
+
+# Keeps the branch list clean without anyone touching a terminal:
+# - on PR merge: deletes the PR's head branch (same effect as the
+#   "Automatically delete head branches" repo setting)
+# - on manual dispatch: purges every branch whose PR has merged and
+#   that has no open PR — never touches unmerged work
+
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Delete merged PR head branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/${{ github.event.pull_request.head.ref }}" \
+            && echo "deleted ${{ github.event.pull_request.head.ref }}" \
+            || echo "branch already gone"
+
+      - name: Purge stale merged branches
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          for b in $(gh api "repos/${{ github.repository }}/branches?per_page=100" --jq '.[].name'); do
+            if [ "$b" = "main" ]; then continue; fi
+            merged=$(gh pr list --repo "${{ github.repository }}" --head "$b" --state merged --json number --jq 'length')
+            open=$(gh pr list --repo "${{ github.repository }}" --head "$b" --state open --json number --jq 'length')
+            if [ "$merged" -gt 0 ] && [ "$open" -eq 0 ]; then
+              echo "deleting $b (merged PRs: $merged)"
+              gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$b" || true
+            else
+              echo "keeping $b (merged=$merged open=$open)"
+            fi
+          done
