@@ -211,7 +211,7 @@ Flags (first arg only): `--dry-run` prints the plan and exits; `--strict` fails 
 
 1. **Never silently misroute.** Every destination appears in the routing plan; the user says go before any `mv`. Ambiguous file → ask, don't guess.
 2. **Corpus vs. notebook boundary is load-bearing.** Manufacturer manuals, spec sheets, receipts, and gear photos are corpus (`uploads/`). Comparison spreadsheets, roundups, and research drafts are notebook (`notebook/research/<YYYY-MM-DD>-<slug>/assets/`). Crossing this line rots the corpus.
-3. **Privacy gate (bkai is public).** Nothing in `_inbox/` gets committed regardless — but flag in the plan any file whose *processed output* would carry privacy risk: photos likely showing house exterior/street, receipts with address, anything with serial numbers on show. The flag reminds the downstream skill to apply the corpus README privacy rules.
+3. **Privacy gate (kemp-sys is public).** Nothing in `_inbox/` gets committed regardless — but flag in the plan any file whose *processed output* would carry privacy risk: photos likely showing house exterior/street, receipts with address, anything with serial numbers on show. The flag reminds the downstream skill to apply the corpus README privacy rules.
 4. **Auto-create new subject skeletons.** New make/model detected → scaffold `corpus/sources/<subject-id>/uploads/{photos,pdfs,transcripts,artifacts}/.gitkeep` before the move, listed in the plan.
 5. **One file → one destination. Always `mv`, never copy.** After the run the inbox is empty (or holds only declined files).
 6. **Quick content scan, not full processing.** Peek before naming: first 1–3 PDF pages, 2–4 sample photos from generic-named batches, header rows of spreadsheets. Bounded — cover and TOC, not chapters.
@@ -395,7 +395,7 @@ Photos in `corpus/sources/<subject>/uploads/photos/`. Optional: `--view <front|r
 2. **Confidence over completeness.** Uncertain labels, model variants, or part identifications go in `## Confidence notes`, never guessed. Charter Rule 10 applies: gear facts stated as fact must be verified against the manufacturer's page — cite the URL in Confidence notes when used.
 3. **One `.md` per distinct view, not per photo.** Multiple angles of the same face → one file; clearest photo is canonical.
 4. **`uploads/` is gitignored.** Downscaled reference (max 1600 px long edge) goes in `hardware/`; raw photos never committed.
-5. **Privacy gate — bkai is public.** Before committing any downscaled image: no house exterior/street context, no readable serial numbers, no family members, no security details in frame. A serial-plate view gets transcribed to `(private)` in markdown and its image is **not committed** while the repo is public — note this in Source photo.
+5. **Privacy gate — kemp-sys is public.** Before committing any downscaled image: no house exterior/street context, no readable serial numbers, no family members, no security details in frame. A serial-plate view gets transcribed to `(private)` in markdown and its image is **not committed** while the repo is public — note this in Source photo.
 6. **No opinions in chunks.** "Should I upgrade the pickups" is notebook material.
 
 ## Process

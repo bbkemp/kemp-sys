@@ -20,7 +20,7 @@ Photos in `corpus/sources/<subject>/uploads/photos/`. Optional: `--view <front|r
 2. **Confidence over completeness.** Uncertain labels, model variants, or part identifications go in `## Confidence notes`, never guessed. Charter Rule 10 applies: gear facts stated as fact must be verified against the manufacturer's page — cite the URL in Confidence notes when used.
 3. **One `.md` per distinct view, not per photo.** Multiple angles of the same face → one file; clearest photo is canonical.
 4. **`uploads/` is gitignored.** Downscaled reference (max 1600 px long edge) goes in `hardware/`; raw photos never committed.
-5. **Privacy gate — bkai is public.** Before committing any downscaled image: no house exterior/street context, no readable serial numbers, no family members, no security details in frame. A serial-plate view gets transcribed to `(private)` in markdown and its image is **not committed** while the repo is public — note this in Source photo.
+5. **Privacy gate — kemp-sys is public.** Before committing any downscaled image: no house exterior/street context, no readable serial numbers, no family members, no security details in frame. A serial-plate view gets transcribed to `(private)` in markdown and its image is **not committed** while the repo is public — note this in Source photo.
 6. **No opinions in chunks.** "Should I upgrade the pickups" is notebook material.
 
 ## Process

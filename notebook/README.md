@@ -1,6 +1,6 @@
 # Notebook
 
-The interpretation layer — bkai's equivalent of `tek-design-system/audits/`. Everything here is `provenance: authored-analysis`: gear-buying research, comparisons, design critiques, project planning essays, idea drafts. Dated, disposable, cheap to regenerate. The durable records live in [`corpus/`](../corpus/README.md); the boundary is defined there.
+The interpretation layer — kemp-sys's equivalent of `tek-design-system/audits/`. Everything here is `provenance: authored-analysis`: gear-buying research, comparisons, design critiques, project planning essays, idea drafts. Dated, disposable, cheap to regenerate. The durable records live in [`corpus/`](../corpus/README.md); the boundary is defined there.
 
 ## Layout
 

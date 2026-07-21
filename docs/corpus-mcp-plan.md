@@ -1,4 +1,4 @@
-# bkai MCP Endpoint — Plan
+# kemp-sys MCP Endpoint — Plan
 
 The retrieval endpoint over the personal corpus. Direct descendant of the shipped Tek MCP Endpoint (`tek-design-system/apps/mcp/`, plan at `tek-design-system/docs/mcp-server-plan.md`) — same architecture, same stack, smaller surface. That endpoint is the proof; this one reuses its decisions rather than re-litigating them.
 
@@ -10,7 +10,7 @@ Hosted remote MCP server (streamable HTTP) on Vercel, backed by Neon Postgres + 
 
 ## Deltas from the Tek endpoint
 
-| Topic | Tek | bkai |
+| Topic | Tek | kemp-sys |
 |---|---|---|
 | Data surfaces | Tokens + components + corpus | **Corpus only** — no token/component tables. Smaller server. |
 | Provenance values | `observed`, `authored-analysis` | Adds **`authored-work`** (game designs, build plans). Returned on every result like the others. |
@@ -26,7 +26,7 @@ The endpoint is not just a data server — it carries the operating contract. To
 
 Three layers, in order of how early they land:
 
-1. **Server `instructions` (the "baked in up front" mechanism).** The MCP initialize handshake lets a server declare an `instructions` string, which conforming clients (Claude Code, claude.ai, and most others) surface to the model as part of the server's context — before any tool is called. The endpoint returns **`CHARTER.md` verbatim** (sentinel markers included) as its instructions. No fetch, no ritual: if the bkai endpoint is connected, the charter is loaded. The instructions are read from the database at initialize time, not compiled into the deploy — so a charter edit pushed to `main` propagates on the next ingest, sentinel rotation included, with no redeploy.
+1. **Server `instructions` (the "baked in up front" mechanism).** The MCP initialize handshake lets a server declare an `instructions` string, which conforming clients (Claude Code, claude.ai, and most others) surface to the model as part of the server's context — before any tool is called. The endpoint returns **`CHARTER.md` verbatim** (sentinel markers included) as its instructions. No fetch, no ritual: if the kemp-sys endpoint is connected, the charter is loaded. The instructions are read from the database at initialize time, not compiled into the deploy — so a charter edit pushed to `main` propagates on the next ingest, sentinel rotation included, with no redeploy.
 2. **`get_charter` tool + MCP resource.** Returns current `CHARTER.md` (and optionally a named anchor file). This is the verification path: "quote the sentinel" now has a tool-call answer, and a mid-session re-check is one call. Anchor files (`corpus.md`, `design-system.md`, `homebrew.md`, `default.md`) are exposed as browsable MCP resources alongside it.
 3. **Ingested into search.** Charter rules and anchors are embedded like any other chunk (`class: charter | anchor`, `provenance: authored-work` — the contract is canon, not analysis), so "what does the charter say about gear recommendations" retrieves Rule 10 with a repo-path citation.
 
