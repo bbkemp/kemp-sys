@@ -4,21 +4,21 @@ A structured-markdown corpus of Bryan's physical world and personal projects —
 
 Direct adaptation of the Tek Design System corpus (`tek-design-system/corpus/`) — same discipline, personal domains. Where a convention isn't specified here, the Tek corpus README is the reference; deliberate differences are called out inline.
 
-**Corpus vs. retrieval.** The corpus is the *asset* — the durable markdown. The planned bkai MCP endpoint ([docs/corpus-mcp-plan.md](../docs/corpus-mcp-plan.md)) is one *consumer* of it, alongside Claude Code reading files directly and plain grep. This folder holds the corpus, not retrieval code.
+**Corpus vs. retrieval.** The corpus is the *asset* — the durable markdown. The planned kemp-sys MCP endpoint ([docs/corpus-mcp-plan.md](../docs/corpus-mcp-plan.md)) is one *consumer* of it, alongside Claude Code reading files directly and plain grep. This folder holds the corpus, not retrieval code.
 
 Downstream uses:
 
 1. Any AI session can answer "what strings does the Strat take", "what was the pool's CYA last month", "what did I decide about the game's combat loop" from records instead of memory.
-2. Feed the bkai MCP endpoint when it ships — one secret URL, queryable from any MCP client.
+2. Feed the kemp-sys MCP endpoint when it ships — one secret URL, queryable from any MCP client.
 
 ## ⚠ Privacy — this repo is public
 
-bkai is a **public** repo. Until that changes, these rules are load-bearing:
+kemp-sys is a **public** repo. Until that changes, these rules are load-bearing:
 
 - **Never commit:** home address or anything geolocating the house (visible street signs, house numbers, plates in photo backgrounds), serial numbers, alarm/network/lock details, purchase prices tied to identifiable high-value items, names of family members.
 - Profile fields that would hold those values write `(private)` instead — the real value lives in local-only `uploads/notes/` or a password manager, not in git.
 - Photos get checked for background exposure before the downscale is committed, same care as the "no untracked binaries" check.
-- **The clean fix is flipping bkai private** (or splitting the corpus to a private repo). This section exists because that decision hasn't been made yet; when it is, update this section in the same PR.
+- **The clean fix is flipping kemp-sys private** (or splitting the corpus to a private repo). This section exists because that decision hasn't been made yet; when it is, update this section in the same PR.
 
 ## Layout
 

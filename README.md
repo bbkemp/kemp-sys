@@ -1,4 +1,4 @@
-# claude-ops
+# kemp-sys
 
 A repo dedicated to not getting bent by Claude.
 
