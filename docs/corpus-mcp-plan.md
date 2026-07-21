@@ -22,7 +22,7 @@ Hosted remote MCP server (streamable HTTP) on Vercel, backed by Neon Postgres + 
 
 ## Charter at the core
 
-The endpoint is not just a data server — it carries the operating contract. Today the charter reaches a session via the fetch ritual (web Claude `web_fetch`es `CHARTER.md` + an anchor, echoes the sentinel). Once the endpoint ships, connecting the one URL replaces that ritual: the charter arrives **up front, automatically**, in every MCP client that connects.
+The endpoint is not just a data server — it carries the operating contract. Today the charter reaches a session via the fetch ritual (web Claude `web_fetch`es `CHARTER.md` + an anchor, echoes the sentinel), with the **bkai compass** (`dashboard/index.html`) as the interim delivery workaround — a stopgap that exists precisely because this endpoint doesn't yet. Once the endpoint ships, connecting the one URL supersedes both: the charter arrives **up front, automatically**, in every MCP client that connects, and the compass retires.
 
 Three layers, in order of how early they land:
 
