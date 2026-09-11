@@ -14,6 +14,13 @@ Running log of documented failures. The receipts.
 
 ---
 
+## 2026-09-11 — Concrete resurfacer freeze-thaw claim passed through unverified
+**Chat:** Cowork session_01PuEfJbQa4JY5PwBR89eNey (exposed aggregate patio overlay)
+**What happened:** Fetched the Quikrete Re-Cap data sheet (1131-47) through WebFetch, whose summarizer reported "Not suitable for freeze-thaw conditions without manufacturer consultation." Put that in the options table as a data-sheet fact without checking the quote. On the next turn, a verbatim re-fetch of the same PDF showed the words freeze, thaw, and deicing do not appear anywhere in it. Caught and corrected before Bryan bought anything.
+**Rule that should have fired:** #1 (familiarity = verify), #10 (verify primary sources). A summarized fetch is not the primary source. Quote the line before stating it as a spec.
+**Time cost:** ~0 hours (self-caught next turn).
+**Notes:** Countermeasure: when a spec claim comes from a WebFetch summary, re-prompt for the verbatim sentence before stating it.
+
 ## 2026-06-04 — Tek Express Figma build, partial token binding across 10+ frames
 **Chat:** this session (Tek Express setup-dut + 9 screens, bench artifact landing)
 **What happened:** Built 10 frames + 24 spec cards + 22 audit rows in Figma file `such8xhIcxqICfsPKUWQ9B`. Used DS-v2 component instances (Button, Selector, SelectorLabel) and bound **color** variables via `setBoundVariableForPaint`. **Did not bind spacing, border-radius, or stroke variables. Did not apply any text styles.** Every `itemSpacing`, `paddingLeft/Right/Top/Bottom`, `cornerRadius`, `fontSize`, and `fontName` was a raw number / direct value. Same paint-not-compose failure I dinged Claude Design for in the `v3.html` audit two days earlier — caught me doing it.
